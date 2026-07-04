@@ -65,18 +65,58 @@ export class SlackCliService {
   }
 
   private parseJson<T>(stdout: string): T {
-    const start = stdout.search(/[[{]/);
-    if (start === -1) {
+    const payload = this.extractFirstJsonPayload(stdout);
+    if (!payload) {
       throw new InternalServerErrorException(
         'slackcli returned no JSON payload',
       );
     }
     try {
-      return JSON.parse(stdout.slice(start)) as T;
+      return JSON.parse(payload) as T;
     } catch {
       throw new InternalServerErrorException(
         'Failed to parse slackcli JSON output',
       );
     }
+  }
+
+  /**
+   * slackcli can print human status/update text before or after the JSON. Pull
+   * out the first complete JSON object/array instead of parsing to EOF.
+   */
+  private extractFirstJsonPayload(stdout: string): string | null {
+    const start = stdout.search(/[[{]/);
+    if (start === -1) return null;
+
+    const stack: string[] = [];
+    let inString = false;
+    let escaped = false;
+
+    for (let i = start; i < stdout.length; i += 1) {
+      const ch = stdout[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === '{') {
+        stack.push('}');
+      } else if (ch === '[') {
+        stack.push(']');
+      } else if (ch === '}' || ch === ']') {
+        if (stack.pop() !== ch) break;
+        if (stack.length === 0) return stdout.slice(start, i + 1);
+      }
+    }
+
+    return stdout.slice(start);
   }
 }

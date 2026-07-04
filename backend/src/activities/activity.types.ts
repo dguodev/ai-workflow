@@ -47,6 +47,7 @@ export interface Activity {
   isUnread: boolean;
   feedTs: string;
   channelId?: string;
+  channelName?: string | null;
   threadTs?: string;
   messageTs?: string;
   authorUserId?: string;

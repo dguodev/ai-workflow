@@ -21,6 +21,7 @@ Query params (all optional): `mode` (`chrono_reads_and_unreads` default, or
       "isUnread": true,
       "feedTs": "1781965596.393829",
       "channelId": "C024DFCMN0Z",
+      "channelName": "deployment",
       "threadTs": null,
       "messageTs": "1781965596.393829",
       "authorUserId": "U055AU6H210",
@@ -187,3 +188,4 @@ them, returns the full set sorted oldest-first.
 - `messages(id, thread_id, channel_id, ts, user_id, text, raw_payload, ...)`
 - `pull_requests(id, repo, number, title, size_label, opened_at, last_review_at, ...)`
 - `slack_activities(id, key, type, is_unread, channel_id, author_user_id, ...)`
+- `slack_channels(id, name, is_channel, is_private, ...)` — cached Slack channel/conversation names

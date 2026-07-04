@@ -36,11 +36,11 @@ ECONNREFUSED, the backend is not running — tell the user to start it
 
 ### "What are the latest Slack mentions / unread activity?"
 ```bash
-curl -s "$BASE/activities?limit=20" | jq '.activities[] | {type, isUnread, authorUserName, text}'
+curl -s "$BASE/activities?limit=20" | jq '.activities[] | {type, isUnread, channelName, authorUserName, text}'
 ```
 Paginate with `?cursor=<nextCursor>`. Filter by type with `?types=at_user,thread_v2`.
 The `text` field is enriched from the DB; `authorUserName` is resolved from the
-slack_users cache.
+slack_users cache. `channelName` is resolved from the `slack_channels` cache.
 
 ### "Show me open petal PRs"
 ```bash

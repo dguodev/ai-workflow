@@ -108,6 +108,24 @@ export const slackUsers = pgTable('slack_users', {
     .defaultNow(),
 });
 
+export const slackChannels = pgTable('slack_channels', {
+  id: varchar('id', { length: 50 }).primaryKey(),
+  name: varchar('name', { length: 255 }),
+  isChannel: boolean('is_channel'),
+  isGroup: boolean('is_group'),
+  isIm: boolean('is_im'),
+  isMpim: boolean('is_mpim'),
+  isPrivate: boolean('is_private'),
+  isArchived: boolean('is_archived'),
+  userId: varchar('user_id', { length: 50 }),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const pullRequests = pgTable(
   'pull_requests',
   {

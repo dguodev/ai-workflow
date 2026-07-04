@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ChannelsService } from '../channels/channels.service';
 import { SlackCliService } from '../slack/slackcli.service';
 import { ThreadsService } from '../threads/threads.service';
 import { UsersService } from '../users/users.service';
@@ -26,6 +27,7 @@ export class ActivitiesService {
     private readonly slack: SlackCliService,
     private readonly threads: ThreadsService,
     private readonly users: UsersService,
+    private readonly channels: ChannelsService,
   ) {}
 
   /**
@@ -49,6 +51,7 @@ export class ActivitiesService {
     await this.persistActivities(activities);
     await this.enrichWithText(activities);
     await this.enrichWithAuthorNames(activities);
+    await this.enrichWithChannelNames(activities);
 
     return {
       total: activities.length,
@@ -151,6 +154,22 @@ export class ActivitiesService {
     for (const activity of activities) {
       if (!activity.authorUserId) continue;
       activity.authorUserName = names.get(activity.authorUserId) ?? null;
+    }
+  }
+
+  /**
+   * Resolve each activity's `channelId` to a channel/conversation name using
+   * the `slack_channels` cache. Cache misses trigger a conversations list
+   * refresh through slackcli. The raw id is preserved on `channelId`; the
+   * resolved display name is exposed on `channelName`.
+   */
+  private async enrichWithChannelNames(activities: Activity[]): Promise<void> {
+    const names = await this.channels.resolveChannelNames(
+      activities.map((a) => a.channelId),
+    );
+    for (const activity of activities) {
+      if (!activity.channelId) continue;
+      activity.channelName = names.get(activity.channelId) ?? null;
     }
   }
 
